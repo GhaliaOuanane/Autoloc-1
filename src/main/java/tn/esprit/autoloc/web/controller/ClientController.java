@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -12,8 +13,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.service.IClientService;
+import tn.esprit.autoloc.web.dto.ClientDTO;
+import tn.esprit.autoloc.web.mapper.ClientMapper;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/clients")
@@ -24,6 +28,7 @@ import java.util.List;
 public class ClientController {
 
     private final IClientService clientService;
+    private final ClientMapper clientMapper;
 
     @PostMapping
     @Operation(summary = "Créer un client")
@@ -31,15 +36,11 @@ public class ClientController {
             @ApiResponse(responseCode = "201", description = "Client créé avec succès"),
             @ApiResponse(responseCode = "400", description = "Données invalides")
     })
-    public ResponseEntity<Client> creerClient(@RequestBody Client client) {
+    public ResponseEntity<ClientDTO> creerClient(@Valid @RequestBody ClientDTO clientDTO) {
         log.info("POST /api/clients - Création d'un client");
-        try {
-            Client clientCree = clientService.creerClient(client);
-            return new ResponseEntity<>(clientCree, HttpStatus.CREATED);
-        } catch (IllegalArgumentException e) {
-            log.error("Erreur lors de la création du client: {}", e.getMessage());
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-        }
+        Client client = clientMapper.toEntity(clientDTO);
+        Client clientCree = clientService.creerClient(client);
+        return new ResponseEntity<>(clientMapper.toDTO(clientCree), HttpStatus.CREATED);
     }
 
     @GetMapping("/{id}")
@@ -48,35 +49,37 @@ public class ClientController {
             @ApiResponse(responseCode = "200", description = "Client trouvé"),
             @ApiResponse(responseCode = "404", description = "Client introuvable")
     })
-    public ResponseEntity<Client> obtenirClient(@Parameter(description = "Identifiant du client") @PathVariable Long id) {
+    public ResponseEntity<ClientDTO> obtenirClient(@Parameter(description = "Identifiant du client") @PathVariable Long id) {
         log.info("GET /api/clients/{}", id);
         return clientService.obtenirClientParId(id)
-                .map(client -> new ResponseEntity<>(client, HttpStatus.OK))
+                .map(client -> new ResponseEntity<>(clientMapper.toDTO(client), HttpStatus.OK))
                 .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
 
     @GetMapping
     @Operation(summary = "Lister tous les clients")
     @ApiResponse(responseCode = "200", description = "Liste des clients retournée avec succès")
-    public ResponseEntity<List<Client>> obtenirTousLesClients() {
+    public ResponseEntity<List<ClientDTO>> obtenirTousLesClients() {
         log.info("GET /api/clients");
-        List<Client> clients = clientService.obtenirTousLesClients();
+        List<ClientDTO> clients = clientService.obtenirTousLesClients().stream()
+                .map(clientMapper::toDTO)
+                .collect(Collectors.toList());
         return new ResponseEntity<>(clients, HttpStatus.OK);
     }
 
     @GetMapping("/email/{email}")
-    public ResponseEntity<Client> obtenirClientParEmail(@PathVariable String email) {
+    public ResponseEntity<ClientDTO> obtenirClientParEmail(@PathVariable String email) {
         log.info("GET /api/clients/email/{}", email);
         return clientService.obtenirClientParEmail(email)
-                .map(client -> new ResponseEntity<>(client, HttpStatus.OK))
+                .map(client -> new ResponseEntity<>(clientMapper.toDTO(client), HttpStatus.OK))
                 .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
 
     @GetMapping("/permis/{numPermis}")
-    public ResponseEntity<Client> obtenirClientParNumPermis(@PathVariable String numPermis) {
+    public ResponseEntity<ClientDTO> obtenirClientParNumPermis(@PathVariable String numPermis) {
         log.info("GET /api/clients/permis/{}", numPermis);
         return clientService.obtenirClientParNumPermis(numPermis)
-                .map(client -> new ResponseEntity<>(client, HttpStatus.OK))
+                .map(client -> new ResponseEntity<>(clientMapper.toDTO(client), HttpStatus.OK))
                 .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
 
@@ -87,16 +90,14 @@ public class ClientController {
             @ApiResponse(responseCode = "404", description = "Client introuvable"),
             @ApiResponse(responseCode = "400", description = "Données invalides")
     })
-    public ResponseEntity<Client> modifierClient(@Parameter(description = "Identifiant du client") @PathVariable Long id, @RequestBody Client client) {
+    public ResponseEntity<ClientDTO> modifierClient(
+            @Parameter(description = "Identifiant du client") @PathVariable Long id, 
+            @Valid @RequestBody ClientDTO clientDTO) {
         log.info("PUT /api/clients/{}", id);
-        try {
-            client.setIdClient(id);
-            Client clientModifie = clientService.modifierClient(client);
-            return new ResponseEntity<>(clientModifie, HttpStatus.OK);
-        } catch (IllegalArgumentException e) {
-            log.error("Erreur lors de la modification du client: {}", e.getMessage());
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
+        clientDTO.setIdClient(id);
+        Client client = clientMapper.toEntity(clientDTO);
+        Client clientModifie = clientService.modifierClient(client);
+        return new ResponseEntity<>(clientMapper.toDTO(clientModifie), HttpStatus.OK);
     }
 
     @DeleteMapping("/{id}")
@@ -107,13 +108,8 @@ public class ClientController {
     })
     public ResponseEntity<Void> supprimerClient(@Parameter(description = "Identifiant du client") @PathVariable Long id) {
         log.info("DELETE /api/clients/{}", id);
-        try {
-            clientService.supprimerClient(id);
-            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-        } catch (IllegalArgumentException e) {
-            log.error("Erreur lors de la suppression du client: {}", e.getMessage());
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
+        clientService.supprimerClient(id);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
     @GetMapping("/count")
