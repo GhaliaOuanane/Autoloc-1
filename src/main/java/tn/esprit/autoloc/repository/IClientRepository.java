@@ -9,5 +9,6 @@ public interface IClientRepository extends JpaRepository<Client, Long> {
     // Méthodes de recherche personnalisées
     Optional<Client> findByEmail(String email);
     Optional<Client> findByNumPermis(String numPermis);
+    Optional<Client> findByNomAndPrenom(String nom, String prenom);
     boolean existsByEmail(String email);
 }
