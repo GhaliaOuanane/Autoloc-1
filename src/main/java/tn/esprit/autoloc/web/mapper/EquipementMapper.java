@@ -15,9 +15,6 @@ public class EquipementMapper {
         EquipementDTO dto = new EquipementDTO();
         dto.setIdEquipement(equipement.getIdEquipement());
         dto.setLibelle(equipement.getLibelle());
-        dto.setDescription(equipement.getDescription());
-        dto.setPrixParJour(equipement.getPrixParJour());
-        dto.setQuantiteDisponible(equipement.getQuantiteDisponible());
         
         return dto;
     }
@@ -30,9 +27,6 @@ public class EquipementMapper {
         Equipement equipement = new Equipement();
         equipement.setIdEquipement(dto.getIdEquipement());
         equipement.setLibelle(dto.getLibelle());
-        equipement.setDescription(dto.getDescription());
-        equipement.setPrixParJour(dto.getPrixParJour());
-        equipement.setQuantiteDisponible(dto.getQuantiteDisponible());
         
         return equipement;
     }

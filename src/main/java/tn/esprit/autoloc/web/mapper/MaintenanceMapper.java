@@ -23,7 +23,6 @@ public class MaintenanceMapper {
         dto.setDateDebut(maintenance.getDateDebut());
         dto.setDateFin(maintenance.getDateFin());
         dto.setDescription(maintenance.getDescription());
-        dto.setCout(maintenance.getCout());
         
         if (maintenance.getVehicule() != null) {
             dto.setVehiculeId(maintenance.getVehicule().getIdVehicule());
@@ -43,7 +42,6 @@ public class MaintenanceMapper {
         maintenance.setDateDebut(dto.getDateDebut());
         maintenance.setDateFin(dto.getDateFin());
         maintenance.setDescription(dto.getDescription());
-        maintenance.setCout(dto.getCout());
         
         if (dto.getVehiculeId() != null) {
             Vehicule vehicule = vehiculeRepository.findById(dto.getVehiculeId())
