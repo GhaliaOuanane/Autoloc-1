@@ -29,8 +29,6 @@ public class AffectationServiceImpl implements IAffectationService {
     
     private final VehiculeMapper vehiculeMapper;
     private final ContratMapper contratMapper;
-    private final ReservationMapper reservationMapper;
-    private final MaintenanceMapper maintenanceMapper;
 
     @Override
     public ReservationResponseDTO affecterReservationAClient(Long idReservation, String nom, String prenom) {
